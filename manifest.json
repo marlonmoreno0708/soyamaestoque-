@@ -3,13 +3,13 @@
   "name": "Soyama Estoque - Gestão de Grãos",
   "icons": [
     {
-      "src": "logo.png",
+      "src": "logo_soyama.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any maskable"
     }
   ],
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "background_color": "#0f3d2a",
   "theme_color": "#0f3d2a",
   "display": "standalone",

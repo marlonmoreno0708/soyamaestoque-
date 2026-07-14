@@ -1,11 +1,11 @@
 const CACHE_NAME = 'soyama-estoque-v1';
 const ASSETS = [
   './',
-  './index.html',
+  './app.html',
   './style.css',
   './app.js',
   './manifest.json',
-  './logo.png'
+  './logo_soyama.png'
 ];
 
 // Instalação do Service Worker
@@ -52,7 +52,7 @@ self.addEventListener('fetch', (event) => {
         return fetch(event.request).catch(() => {
           // Se falhar a rede (offline) e for uma navegação HTML, retornar a raiz
           if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
+            return caches.match('./app.html');
           }
         });
       })

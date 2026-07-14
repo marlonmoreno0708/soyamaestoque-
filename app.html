@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Soyama Estoque - Sistema Inteligente de Gestão Física e Financeira de Grãos para a Soyama Agrícola">
+  <title>Soyama Estoque - Gestão de Grãos</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f3d2a">
+  <link rel="apple-touch-icon" href="logo_soyama.png">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-circle">S</div>
+      <div class="logo-text">
+        <h1>Soyama Estoque</h1>
+        <span>Sorriso - Mato Grosso</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="offline-badge" id="offline-indicator">Offline</span>
+    </div>
+  </header>
+
+  <!-- Navegação SPA -->
+  <nav class="main-nav">
+    <button class="nav-tab active" data-section="dashboard">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+      Dashboard
+    </button>
+    <button class="nav-tab" data-section="contracts">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+      Contratos de Venda
+    </button>
+    <button class="nav-tab" data-section="stock">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+      Entradas e Saídas
+    </button>
+    <button class="nav-tab" data-section="financial">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      Financeiro
+    </button>
+    <button class="nav-tab" data-section="config">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      Ajustes & Backup
+    </button>
+  </nav>
+
+  <!-- Área Principal de Conteúdo -->
+  <main class="content-area">
+
+    <!-- 1. ABA DASHBOARD -->
+    <section id="dashboard" class="view-section active">
+      <div class="panel-header">
+        <h2>Dashboard Consolidado</h2>
+        <div style="font-size: 0.9rem; opacity: 0.8;">Dados atualizados no navegador</div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card stock-card">
+          <div class="card-title">Estoque Físico Atual</div>
+          <div class="card-value" id="dash-estoque-fisico">0.0 t</div>
+          <div class="card-subtitle" id="dash-estoque-sub">Entradas: 0.0 t | Saídas: 0.0 t</div>
+        </div>
+        <div class="card revenue-card">
+          <div class="card-title">Receita Consolidada</div>
+          <div class="card-value" id="dash-receita-real">R$ 0,00</div>
+          <div class="card-subtitle">Lançamentos de crédito por venda</div>
+        </div>
+        <div class="card expense-card">
+          <div class="card-title">Custos de Execução</div>
+          <div class="card-value" id="dash-despesa-real">R$ 0,00</div>
+          <div class="card-subtitle">Fretes, taxas e despesas operacionais</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Resultado Financeiro</div>
+          <div class="card-value" id="dash-margem-financeira">R$ 0,00</div>
+          <div class="card-subtitle">Resultado Líquido (Receitas - Custos)</div>
+        </div>
+      </div>
+
+      <div class="section-columns">
+        <div>
+          <div class="panel-header" style="margin-top: 1rem;">
+            <h3>Execução de Contratos</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nº Contrato</th>
+                  <th>Comprador</th>
+                  <th>Meta Volume</th>
+                  <th>Embarcado</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-contratos-recentes">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 2rem;">Aguardando dados...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <div class="card" style="margin-top: 1rem; display: flex; flex-direction: column; justify-content: center; gap: 15px; align-items: stretch; text-align: center; background-color: var(--primary-dark); color: #ffffff; border: none;">
+          <h3 style="color: var(--accent-color);">Soyama Agrícola</h3>
+          <p style="font-size: 0.9rem; opacity: 0.9;">Polo Sorriso - MT. Gestão física e financeira unificada por contrato vigente.</p>
+          <div style="font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; opacity: 0.7;">
+            Sócios Administradores:<br>Adriana N. | Douglas G. | Giovani A.
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 2. ABA CONTRATOS -->
+    <section id="contracts" class="view-section">
+      <div class="panel-header">
+        <h2>Contratos de Venda</h2>
+        <button class="btn" id="btn-new-contract">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Novo Contrato
+        </button>
+      </div>
+
+      <div class="dashboard-grid" id="contracts-list-cards" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+        <!-- Cards de Contrato serão gerados via JS -->
+      </div>
+    </section>
+
+
+    <!-- 3. ABA ENTRADAS E SAÍDAS -->
+    <section id="stock" class="view-section">
+      <div class="panel-header">
+        <h2>Movimentação de Estoque</h2>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn" id="btn-new-entry" style="background-color: var(--primary-light);">
+            Receber Carga (Entrada)
+          </button>
+          <button class="btn" id="btn-new-exit" style="background-color: var(--accent-color); color: var(--primary-dark);">
+            Embarcar Carga (Saída)
+          </button>
+        </div>
+      </div>
+
+      <div class="section-columns">
+        <div>
+          <h3>Entradas Recentes (Balança & Classificação Soja)</h3>
+          <div class="table-container" style="margin-top: 1rem;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Produtor</th>
+                  <th>Placa</th>
+                  <th>Peso Líquido Físico</th>
+                  <th>Classificação</th>
+                  <th>Líquido Comercial</th>
+                </tr>
+              </thead>
+              <tbody id="table-entries-body">
+                <!-- Preenchido via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h3>Embarques Realizados (Saídas)</h3>
+          <div class="table-container" style="margin-top: 1rem;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Contrato</th>
+                  <th>Placa</th>
+                  <th>NF</th>
+                  <th>Peso Líquido</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="table-exits-body">
+                <!-- Preenchido via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- 4. ABA FINANCEIRO -->
+    <section id="financial" class="view-section">
+      <div class="panel-header">
+        <h2>Fluxo Financeiro de Contratos</h2>
+        <button class="btn" id="btn-new-finance">
+          Lançar Custo / Receita
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Vencimento</th>
+              <th>Contrato</th>
+              <th>Tipo</th>
+              <th>Categoria</th>
+              <th>Valor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="table-financial-body">
+            <!-- Preenchido via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    <!-- 5. ABA AJUSTES & BACKUP -->
+    <section id="config" class="view-section">
+      <div class="panel-header">
+        <h2>Ajustes do Sistema e Backup</h2>
+      </div>
+
+      <div class="config-grid">
+        <div class="card">
+          <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Backup Local (Offline)</h3>
+          <p style="margin-bottom: 1.5rem; font-size: 0.9rem; opacity: 0.8;">
+            Como este MVP salva todos os dados no navegador de forma local (IndexedDB), recomendamos baixar backups periódicos para evitar a perda dos dados ao limpar a memória do navegador.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button class="btn" id="btn-export-backup" style="justify-content: center;">
+              Exportar Banco de Dados (.JSON)
+            </button>
+            <div style="margin-top: 10px;">
+              <label for="file-import-backup" class="btn btn-secondary" style="display: flex; justify-content: center; cursor: pointer;">
+                Importar Backup (.JSON)
+              </label>
+              <input type="file" id="file-import-backup" accept=".json" style="display: none;">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 1rem; color: var(--primary-color);">Instalação PWA</h3>
+          <p style="margin-bottom: 1.5rem; font-size: 0.9rem; opacity: 0.8;">
+            Você pode instalar este aplicativo no seu celular ou computador para utilizá-lo como um aplicativo nativo e acessá-lo mesmo sem conexão à internet.
+          </p>
+          <div style="padding: 10px; background-color: var(--bg-color); border-radius: 8px; font-size: 0.85rem; border: 1px solid var(--border-color);">
+            💡 <strong>Como instalar:</strong><br>
+            • No Chrome/Edge: Clique no ícone de instalar na barra de endereços.<br>
+            • No iPhone (Safari): Clique no botão de compartilhar e selecione "Adicionar à Tela de Início".
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- --- MODAIS (FORMULÁRIOS) --- -->
+
+  <!-- Modal Contrato -->
+  <div class="modal" id="modal-contract">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3>Novo Contrato de Venda</h3>
+        <button class="btn btn-secondary btn-close-modal" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+      <form id="form-contract">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contract-numero">Número do Contrato *</label>
+            <input type="text" id="contract-numero" class="form-control" placeholder="Ex: 2026/001" required>
+          </div>
+          <div class="form-group">
+            <label for="contract-comprador">Comprador *</label>
+            <input type="text" id="contract-comprador" class="form-control" placeholder="Ex: Cargill, Bunge..." required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contract-volume">Volume Alvo (Sacas) *</label>
+            <input type="number" id="contract-volume" class="form-control" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="contract-preco">Preço por Saca (R$) *</label>
+            <input type="number" id="contract-preco" class="form-control" step="0.01" min="0.01" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contract-inicio">Data de Início *</label>
+            <input type="date" id="contract-inicio" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="contract-fim">Data de Fim (Vigência) *</label>
+            <input type="date" id="contract-fim" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="contract-obs">Observações / Condições Comerciais</label>
+          <textarea id="contract-obs" class="form-control" rows="3" placeholder="Porto de embarque, descontos especiais de frete..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancelar</button>
+          <button type="submit" class="btn">Salvar Contrato</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Entrada de Estoque -->
+  <div class="modal" id="modal-entry">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3>Recebimento de Carga (Entrada)</h3>
+        <button class="btn btn-secondary btn-close-modal" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+      <form id="form-entry">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entry-produtor">Produtor / Fazenda *</label>
+            <input type="text" id="entry-produtor" class="form-control" placeholder="Ex: Fazenda Rio Bonito" required>
+          </div>
+          <div class="form-group">
+            <label for="entry-placa">Placa do Caminhão *</label>
+            <input type="text" id="entry-placa" class="form-control" placeholder="ABC1D23" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entry-bruto">Peso Bruto (kg) *</label>
+            <input type="number" id="entry-bruto" class="form-control" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="entry-tara">Tara do Caminhão (kg) *</label>
+            <input type="number" id="entry-tara" class="form-control" min="1" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="entry-umidade">Umidade (%)</label>
+            <input type="number" id="entry-umidade" class="form-control" step="0.1" value="14.0">
+          </div>
+          <div class="form-group">
+            <label for="entry-impureza">Impureza (%)</label>
+            <input type="number" id="entry-impureza" class="form-control" step="0.1" value="1.0">
+          </div>
+        </div>
+        
+        <div style="background-color: var(--bg-color); padding: 1rem; border-radius: 8px; border: 1px dashed var(--border-color); margin-top: 1rem;">
+          <span style="font-size: 0.85rem; opacity: 0.8;">Cálculo do Líquido Comercial (Soja):</span>
+          <div style="font-size: 1.1rem; font-weight: 700; color: var(--primary-color); margin-top: 4px;" id="entry-liquido-preview">0 kg</div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancelar</button>
+          <button type="submit" class="btn">Salvar Entrada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Saída de Estoque -->
+  <div class="modal" id="modal-exit">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3>Embarque de Carga (Saída)</h3>
+        <button class="btn btn-secondary btn-close-modal" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+      <form id="form-exit">
+        <div class="form-group">
+          <label for="exit-contrato">Contrato de Venda Destino *</label>
+          <select id="exit-contrato" class="form-control" required>
+            <!-- Preenchido dinamicamente via JS -->
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="exit-placa">Placa do Caminhão *</label>
+            <input type="text" id="exit-placa" class="form-control" placeholder="ABC1D23" required>
+          </div>
+          <div class="form-group">
+            <label for="exit-nf">Número da Nota Fiscal *</label>
+            <input type="text" id="exit-nf" class="form-control" placeholder="Ex: 45092" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="exit-bruto">Peso Bruto Saída (kg) *</label>
+            <input type="number" id="exit-bruto" class="form-control" min="1" required>
+          </div>
+          <div class="form-group">
+            <label for="exit-tara">Tara Saída (kg) *</label>
+            <input type="number" id="exit-tara" class="form-control" min="1" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="exit-transportadora">Transportadora</label>
+          <input type="text" id="exit-transportadora" class="form-control" placeholder="Ex: TransSorriso">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancelar</button>
+          <button type="submit" class="btn">Confirmar Embarque</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Lançar Custo / Receita -->
+  <div class="modal" id="modal-finance">
+    <div class="modal-content">
+      <div class="panel-header">
+        <h3>Lançar Transação Financeira</h3>
+        <button class="btn btn-secondary btn-close-modal" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+      <form id="form-finance">
+        <div class="form-group">
+          <label for="finance-contrato">Contrato Vinculado *</label>
+          <select id="finance-contrato" class="form-control" required>
+            <!-- Preenchido via JS -->
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="finance-tipo">Tipo de Registro *</label>
+            <select id="finance-tipo" class="form-control" required>
+              <option value="DESPESA">DESPESA (Custo)</option>
+              <option value="RECEITA">RECEITA (Entrada)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="finance-categoria">Categoria *</label>
+            <select id="finance-categoria" class="form-control" required>
+              <option value="FRETE">Frete Rodoviário</option>
+              <option value="CORRETAGEM">Taxa de Corretagem</option>
+              <option value="CLASSIFICACAO">Taxa de Classificação/Armazém</option>
+              <option value="IMPOSTO">Impostos / Funrural</option>
+              <option value="ADIANTAMENTO">Adiantamento de Venda</option>
+              <option value="FATURAMENTO">Faturamento Final da NF</option>
+              <option value="ROYALTIES">Royalties / Sementes</option>
+              <option value="OUTROS">Outros Custos Operacionais</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="finance-valor">Valor (R$) *</label>
+            <input type="number" id="finance-valor" class="form-control" step="0.01" min="0.01" required>
+          </div>
+          <div class="form-group">
+            <label for="finance-vencimento">Data da Operação *</label>
+            <input type="date" id="finance-vencimento" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="finance-descricao">Descrição / Detalhes</label>
+          <input type="text" id="finance-descricao" class="form-control" placeholder="Identificação da carga, motorista, etc.">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-close-modal">Cancelar</button>
+          <button type="submit" class="btn">Lançar Transação</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalhe/Extrato do Contrato -->
+  <div class="modal" id="modal-contract-detail" style="backdrop-filter: blur(8px);">
+    <div class="modal-content" style="max-width: 850px; width: 95%;">
+      <div class="panel-header">
+        <h3>Extrato Analítico do Contrato</h3>
+        <button class="btn btn-secondary btn-close-modal" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+      <div id="contract-detail-content" style="margin-top: 1rem;">
+        <!-- Inserido dinamicamente via JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-close-modal">Fechar Extrato</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 Soyama Agrícola - Sorriso/MT. Desenvolvido para controle de estoques e contratos.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
